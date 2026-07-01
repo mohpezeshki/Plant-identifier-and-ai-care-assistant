@@ -176,7 +176,7 @@ def get_model_names() -> list:
     """
     Returns a list of available CNN model names.
     """
-    return ["resnet_9", "efficient_net_b0", "resnet_50"]
+    return ["resnet_9", "efficient_net_b0", "resnet_50", "mobile_net_v2"]
 
 
 def load_pretrained_model(model_name: str, model_path):
@@ -187,7 +187,7 @@ def load_pretrained_model(model_name: str, model_path):
         model_name: str, name of the model to load. Options are:
             - "resnet_9": A ResNet model with 9 layers.
             - "efficient_net_b0": An EfficientNet-B0 model.
-            - "efficient_b0": An EfficientNet-B0 model.
+            - "mobile_net_v2": A MobileNetV2 model.
             - "resnet_50": A ResNet model with 50 layers.
         model_path: str, path to the pretrained model file.
 
@@ -197,8 +197,9 @@ def load_pretrained_model(model_name: str, model_path):
     if model_name not in get_model_names():
         raise ValueError(f"Unknown model name: {model_name}")
 
-    state_dict = torch.load(model_path, map_location=torch.device('cpu'))["model_state_dict"]
-    class_idx = torch.load(model_path, map_location=torch.device('cpu'))["class_idx"]
+    checkpoint = torch.load(model_path, map_location=torch.device('cpu'))
+    state_dict = checkpoint["model_state_dict"]
+    class_idx = checkpoint["class_idx"]
 
     if model_name == "resnet_9":
         model = ResNet9(input_channels=3, num_classes=len(class_idx))
@@ -213,4 +214,4 @@ def load_pretrained_model(model_name: str, model_path):
 
     model.load_state_dict(state_dict)
 
-    return model
+    return model, class_idx

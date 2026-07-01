@@ -46,7 +46,7 @@ def generate_care_plan(model, tokenizer, messages, max_retries=3):
                 cleaned = cleaned[4:].strip()
 
         try:
-            parsed = json.loads(cleaned)
+            parsed = parse_llm_response(cleaned)
             return parsed, response_text  
         except json.JSONDecodeError as e:
             print(f"[Attempt {attempt + 1}/{max_retries}] JSON parse failed: {e}")

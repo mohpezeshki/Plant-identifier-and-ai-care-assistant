@@ -82,6 +82,10 @@ class PlantDatasetPreparer:
         return class_distribution
     
     @staticmethod
+    def get_class_name(image_path: Path) -> str:
+        return image_path.parent.stem
+    
+    @staticmethod
     def calculate_images_aspect_ratio(dataset: List[Path], max_return=10) -> Dict[str, int]:
         ratios = []
         for img_path in dataset:
