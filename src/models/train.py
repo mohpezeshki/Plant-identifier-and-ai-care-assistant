@@ -72,7 +72,7 @@ class TrainingPipeline:
         accuracy = accuracy_score(all_labels, all_probs)
         return loss.item(), accuracy, all_labels, all_probs  
     
-    def fit(self, train_loader, val_loader, epochs, class_idx, checkpoint_path=None , scheduler=None):
+    def fit(self, train_loader, val_loader, epochs, class_idx, save_path=None , scheduler=None):
         
         loss_history = {
             "train_loss": [],
@@ -91,9 +91,9 @@ class TrainingPipeline:
             loss_history["val_loss"].append(val_loss)
             loss_history["val_accuracy"].append(val_accuracy)
 
-            if val_accuracy > max_accuracy and checkpoint_path:
+            if val_accuracy > max_accuracy and save_path:
                 max_accuracy = val_accuracy
-                self.model.save_model(version=f"epoch_{epoch+1}_val_acc_{val_accuracy:.4f}", path=checkpoint_path, loss_history=loss_history, class_idx=class_idx)
+                self.model.save_model(version=f"{epoch+1}", path=save_path, loss_history=loss_history, class_idx=class_idx)
             if (epoch % 10 == 0 if epochs > 10 else True):
                 logging.info(f"Epoch {epoch+1}/{epochs} - Train Loss: {train_loss:.4f}, Train Accuracy: {train_accuracy:.4f}, Val Loss: {val_loss:.4f}, Val Accuracy: {val_accuracy:.4f}")
             if scheduler:

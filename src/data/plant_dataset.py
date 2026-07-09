@@ -1,5 +1,8 @@
+import torch
 from torch.utils.data import Dataset
 from PIL import Image
+import numpy as np
+
 class PlantDataset(Dataset):
     def __init__(self, path_list, class_idx, transform=None):
         self.path_list = path_list
@@ -19,7 +22,8 @@ class PlantDataset(Dataset):
 
         if self.transform:
             image = self.transform(image)
-
+        image = np.array(image)
+        image = torch.from_numpy(image.copy())
         return image, label
     
 
