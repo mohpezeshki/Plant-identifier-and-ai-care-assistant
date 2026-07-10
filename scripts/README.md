@@ -71,6 +71,9 @@ Walks `dataset_path` for all files, derives the sorted list of class names from 
 
 > ⚠️ Class indices are derived fresh each run from whichever files exist on disk — an empty class folder (no files) will silently be excluded from `class_idx`. Keep this consistent with however `class_idx` is derived at training/inference time, or save `class_idx` alongside any trained model checkpoint.
 
+#### `get_class_idx_from_path_list(path_list: list[Path]) -> dict[str, int]`
+Same class → index derivation as `get_image_paths_and_labels`, but takes an already-collected `path_list` instead of walking a directory. Useful when you've already filtered/sampled the file list and just need a fresh `class_idx` for it.
+
 #### `create_sample_dataset(path_list, class_idx, sample_ratio=0.1) -> list[Path]`
 Returns a random per-class subsample of `path_list`, taking `max(1, len(class) * sample_ratio)` images per class. Uses `torch.randperm` for the sampling.
 
@@ -86,8 +89,14 @@ Copies (re-encodes via `PIL`) each image in `dataset` into `save_dir/<class_name
 #### `get_class_distribution(dataset: list[Path], class_idx: dict[str, int]) -> dict[str, int]`
 Returns a `{class_name: image_count}` dict for every class in `class_idx`, counting only images whose parent directory matches a known class. Classes present in `class_idx` but absent in `dataset` are included with count `0`.
 
+#### `get_class_name(image_path: Path) -> str`
+Returns the class name for a single image, i.e. its parent directory name.
+
 #### `calculate_images_aspect_ratio(dataset: list[Path], max_return: int = 10) -> dict[str, int]`
 Opens each image with PIL, computes its width/height as a reduced fraction (denominator capped at 100), and returns the `max_return` most common ratios as `{"W/H": count}` pairs (e.g. `{"1/1": 340, "4/3": 120}`). Useful for choosing a crop/resize strategy before training.
+
+#### `filter_corrupt_list(image_list: list[Path]) -> list[Path]`
+Opens (and verifies + loads) every image in `image_list` with PIL and returns the subset that fails to open — i.e. the corrupt/unreadable files. Logs a warning per corrupt file found. Does not delete or move anything; run this before `save_dataset` if you want to drop corrupt files from the split.
 
 ### Typical workflow
 
